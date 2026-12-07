@@ -1,5 +1,7 @@
-"""Production settings: RDS Postgres via env vars, no hardcoded secrets."""
+"""Production settings: Postgres via environment variables, no hardcoded secrets."""
 import os
+
+from decouple import config
 
 from .base import *  # noqa: F401,F403
 
@@ -7,17 +9,21 @@ DEBUG = False
 
 SECRET_KEY = os.environ['DJANGO_SECRET_KEY']  # must be set, fail fast if missing
 
-ALLOWED_HOSTS = os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',')
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in config('DJANGO_ALLOWED_HOSTS', default='').split(',')
+    if host.strip()
+]
 # e.g. DJANGO_ALLOWED_HOSTS=api.example.com,www.example.com
-ALLOWED_HOSTS = [h.strip() for h in ALLOWED_HOSTS if h.strip()]
 
-DATABASES = {    'default': {
+DATABASES = {
+    'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'Drf_ecommerce',
-        'USER': 'postgres',
-        'PASSWORD': 'Suyogpostgres@1234',
-        'HOST': 'localhost',
-        'PORT': '5432'
+        'NAME': config('DB_NAME', default='Drf_ecommerce'),
+        'USER': config('DB_USER', default='postgres'),
+        'PASSWORD': config('DB_PASSWORD', default=''),
+        'HOST': config('DB_HOST', default='localhost'),
+        'PORT': config('DB_PORT', default='5432'),
     }
 }
 
